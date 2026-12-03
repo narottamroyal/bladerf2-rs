@@ -300,9 +300,16 @@ impl RfLinkSession<'_> {
 
     // ==================== Diagnostics ====================
 
-    /// Disable RX IQ correction and DC tracking loops.
-    pub fn disable_tracking_control(&self) -> impl MaybeFuture<Output = Result<()>> {
-        maybe_future::operation(drivers::ad9361::disable_tracking_control(self.nios))
+    /// Turns the AD9361's RX quadrature and DC offset tracking loops on or off. Off, the
+    /// corrections they have reached stay in use unchanged.
+    pub fn set_tracking(&self, enabled: bool) -> impl MaybeFuture<Output = Result<()>> {
+        maybe_future::operation(drivers::ad9361::set_tracking(self.nios, enabled))
+    }
+
+    /// Whether the AD9361's RX tracking loops are on. The RFIC's own driver turns them back on
+    /// whenever it updates the RF bandwidth, which a sample rate or bandwidth change does.
+    pub fn tracking(&self) -> impl MaybeFuture<Output = Result<bool>> {
+        maybe_future::operation(drivers::ad9361::tracking(self.nios))
     }
 
     // ==================== Streaming ====================
